@@ -43,13 +43,11 @@ def get_current_year():
     current_year_number = datetime.date.today().year
     return str(current_year_number)
 
-
 """
 We have to return the values for current month and year as strings,
 because other functions that need to process string representations for these values entered by users require strings.
 Those functions convert from the input strings to integers if they are valid.
 """
-
 
 def print_usage():
     print("Screen Reader Friendly Calendar.")
@@ -79,7 +77,9 @@ def print_usage():
     print(
         "If the first and or second parameters represent invalid months and/or years, the program defaults to the current month and year."
     )
-    print(
+        print (" The defaults are particularly good for a new user of a screen reader, magnification or Braille display.")
+        print ("Because they print the current month and year with one date on each line, making adding notes very easy.")
+        print(
         "The resulting output can be redirected to a text file to create a calendar for later reference."
     )
 
