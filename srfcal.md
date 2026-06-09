@@ -1,0 +1,39 @@
+# Screen Reader Friendly Calendar Script
+
+This is a command-line python script to print a date calendar to standard output. Redirecting will of course save it to a file. It is not an appointment calendar, but if redirected to a file, that file can be used for easily taking notes regarding appointments.
+
+Its purpose is to format calendars in a way that is easier for screen reader users to read. A typical, Unix-style calendar, which this script can also produce, shows  weeks in columns. Screen readers read from left to right, top to bottom, plus most Braille displays can only display the current row until they are panned.
+
+This script has three modes:
+
+- \-d  displays each day on its own line, beginning with an abreviation for the day of the week, followed by a number for the corresponding date. This format gives plenty nearly empty lines to log appointments or other details regarding a particular day.
+- \-w displays seven rows, one for each day of the week. This "sideways" calendar has a single row  for each day of the week, displaying all weeks corresponding to that day name. Therefore, it is easy to find, say the third Thursday or fourth Tuesday.
+- \s displays a typical, Unix-style calendar where each day of the week is a row and the weeks are columns.  Visually it is easier to read, but not with speech, Braille and often magnification.
+
+Any invalid input defaults to the current month and year with -d one day per line being also the default.
+
+## Usage
+
+Typing the script's name SRFCAL preceded by calling Python, without any parameters will print a calendar for the current month and year using -d with one day per line.
+
+The first parameter is the month, specified as an integer between 1 and 12, a month abreviation such as "Jan" or "Sep". Abreviations can be between 2 and 4 characters. Or, the entire month name can be written. Case is irrelevant.
+
+The second parameter is the year, expressed as 4 digits, such as "1967" or "2021". Two digits are invalid.
+
+ The third and final parameter is the mode, specifying either -d -w or -s and it's the final parameter.
+
+## Notes
+
+The default \-d , with one date per line is very useful for people with minimal computer skills who need to keep calendar notes in a text file. A helper can print a calendar for them each month. Piped through More, it gives even an advanced user a quick look at the month even with a Braille display that has only 14 cells.
+
+\-w, printing a sideways calendar consumes only nine lines of screen space and the month and a blank line take up the first two lines. This makes it quick to locate the day on which a particular date falls. This is also an excellent format to emboss in Braille since it is quick to read across rows.
+
+\-s has gives output identical to a typical printed date calendar and is identical to the Unix cal command.
+
+## Possible Future improvements
+
+- Create a graphical user interface to prompt for the month, year and mode.
+- Build it as an executable file.
+- Allow appointments to be entered after initial output is displayed which can be added on to the existing output on the line with the corresponding date.
+
+Last updated, Deborah Armstrong, September, 2025)
