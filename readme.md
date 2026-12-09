@@ -12,7 +12,7 @@ The purpose of this repo is twofold:
 
 Also of course this program is mostly usable and it's yours to copy/alter/share. I would appreciate attribution of course.
 
-Bugs: Needs to use argparse module for professional command-line parsing. A user reportet doesn't work on Linux, must test that. 
+The command-line parser uses Python's `argparse` module. A user reported that the program does not work on Linux; this still needs to be tested.
 
 Deborah Armstrong
 

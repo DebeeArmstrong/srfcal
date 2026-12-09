@@ -20,16 +20,15 @@ Mode:
         -w: seven lines, one for each weekday
         -s: standard unix style calendar with rows for weeks and columns for days.
 If no command line parameters are given, the defaults are the current month, current year and -d, one day per line.
-If received parameters are out of range, the current month and year are used and the default display mode, -d, one date per line formatting is produced.
+Invalid months and years fall back to the current month and year. Invalid options and extra positional arguments are reported by argparse.
 This program is free for anyone to modify.
 Last tested on Python 3.13.
 Deborah Armstrong (beginning Python coder) [September, 2025]
 """
 
-import datetime
+import argparse
 import datetime
 import calendar
-import sys
 
 
 def get_current_month():
@@ -49,69 +48,62 @@ because other functions that need to process string representations for these va
 Those functions convert from the input strings to integers if they are valid.
 """
 
-def print_usage():
-    print("Screen Reader Friendly Calendar.")
-    print("Makes it easier to read a date calendar with speech.")
-    print(
-        "With no command line parameters, it simply prints a calendar for the current month,"
+def build_parser():
+    parser = argparse.ArgumentParser(
+        description="Print a screen reader friendly calendar.",
+        epilog=(
+            "Month may be a number, a 2-4 letter abbreviation, or a full name. "
+            "Invalid months and years default to the current month and year."
+        ),
     )
-    print("and the current year with one day on each line.")
-    print(
-        "If the first parameter is --help -help or -?, then this help text is printed."
+    parser.add_argument(
+        "month",
+        nargs="?",
+        default=get_current_month(),
+        help="month to display (default: current month)",
     )
-    print("Otherwise, the command line parameters are month, year and mode.")
-    print(
-        "Month: expressed as a two, three or four-letter abbreviation or an entire word."
-    )
-    print("Year: expressed as 4 digits.")
-    print("Following the year, the optional mode parameter can be specified.")
-    print("These are the three formatting modes:")
-    print("    -d: one day on each line, (the default)")
-    print("    -w: seven lines, one for each weekday")
-    print(
-        "    -s: standard unix style calendar with rows for weeks and columns for days."
-    )
-    print(
-        "If no formatting mode is specified or an invalid parameter is given, the default is -d, one date on each line."
-    )
-    print(
-        "If the first and or second parameters represent invalid months and/or years, the program defaults to the current month and year."
-    )
-        print (" The defaults are particularly good for a new user of a screen reader, magnification or Braille display.")
-        print ("Because they print the current month and year with one date on each line, making adding notes very easy.")
-        print(
-        "The resulting output can be redirected to a text file to create a calendar for later reference."
+    parser.add_argument(
+        "year",
+        nargs="?",
+        default=get_current_year(),
+        help="four-digit year to display (default: current year)",
     )
 
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument(
+        "-d",
+        dest="mode",
+        action="store_const",
+        const="-d",
+        help="display one day per line (default)",
+    )
+    modes.add_argument(
+        "-w",
+        dest="mode",
+        action="store_const",
+        const="-w",
+        help="display one line per weekday",
+    )
+    modes.add_argument(
+        "-s",
+        dest="mode",
+        action="store_const",
+        const="-s",
+        help="display a standard Unix-style calendar",
+    )
+    parser.add_argument(
+        "-help",
+        "-?",
+        action="help",
+        help=argparse.SUPPRESS,
+    )
+    parser.set_defaults(mode="-d")
+    return parser
 
-def get_args():
-    # Extract command-line arguments, excluding the script name
-    args = sys.argv[1:]
-    # if the first argument is --help or -help or -? or -h, print usage and exit
-    if len(args) > 0:
-        if args[0].lower() in ["--help", "-help", "-h", "-?"]:
-            print_usage()
-            sys.exit(0)
-    # Limit to the first three arguments
-    limited_args = args[:3]
 
-    # Assign arguments to variables, defaulting to the current date
-    if len(limited_args) > 0:
-        month_str = limited_args[0]
-    else:
-        month_str = get_current_month()
-    if len(limited_args) > 1:
-        year_str = limited_args[1]
-    else:
-        year_str = get_current_year()
-    if len(limited_args) > 2:
-        mode_str = limited_args[2].strip().lower()
-    else:
-        mode_str = "-d"
-    if mode_str not in ["-d", "-w", "-s"]:
-        print("Invalid mode specified. Defaulting to '-d' (one day per line).")
-        mode_str = "-d"
-    return month_str, year_str, mode_str
+def get_args(argv=None):
+    args = build_parser().parse_args(argv)
+    return args.month, args.year, args.mode
 
 
 def get_month_number(month_input: str):
@@ -162,20 +154,15 @@ def get_month_number(month_input: str):
         if normalized_input in month_map:
             return month_map[normalized_input]
 
-        # Handle abbreviations by checking if the input string starts with a month name.
-        # This is flexible and works for two-letter (e.g., "ju"), three-letter (e.g., "jun"),
-        # and four-letter abbreviations (e.g., "june").
-        for name, num in month_map.items():
-            if normalized_input in name:
-                # Add an extra check to avoid matching 'ma' with 'january' for example.
-                # Here we ensure the month name starts with the user's input.
+        # Accept the documented 2-4 letter abbreviations.
+        if 2 <= len(normalized_input) <= 4:
+            for name, num in month_map.items():
                 if name.startswith(normalized_input):
                     return num
 
     # --- Step 3: Return the current month number as a fallback ---
     # If no valid month was found, return the current month's number.
     print("invalid month, defaulting to the current month.")
-    print_usage()
     return int(current_month_str)
 
 
@@ -192,22 +179,7 @@ def get_year_number(year_str):
         pass
     # Return the current year if the input is invalid
     print("invalid year, defaulting to the current year.")
-    print_usage()
     return int(get_current_year())
-
-
-def get_mode(mode_str):
-    # checks if the string passed is a valid mode (-d, -w or -s) and if not returns 0.
-    try:
-        if mode_str in ["-d", "-s", "-w"]:
-            return mode_str
-    except ValueError:
-        # If conversion fails, pass to return default mode
-        pass
-    # Return the default mode (-d) if the input is invalid
-    print("invalid mode, defaulting to '-d', one day per line.")
-    print_usage()
-    return "-d"
 
 
 def print_calendar_long(month: int, year: int) -> None:
@@ -225,12 +197,10 @@ def print_calendar_long(month: int, year: int) -> None:
     if not (1 <= month <= 12):
 
         print("Invalid month number provided. Using the current month instead.")
-        print_usage()
         month = today.month
 
     if not (1000 <= year <= 9999):
         print("Invalid year number provided. Using the current year instead.")
-        print_usage()
         year = today.year
 
     # Use a try/except block to handle potential invalid date errors
@@ -296,20 +266,18 @@ def unix_style_cal(month, year):
     print(cal.formatmonth(year, month))
 
 
-# main
-month_str, year_str, mode_str = "", "", ""
-month, year = 0, 0
-# First get the actual string arguments
-month_str, year_str, mode_str = get_args()
-# Next, convert them to valid months and years
-month = get_month_number(month_str)
-year = get_year_number(year_str)
-mode = get_mode(mode_str)
+def main(argv=None):
+    month_str, year_str, mode = get_args(argv)
+    month = get_month_number(month_str)
+    year = get_year_number(year_str)
 
-# Print the calendar based on the chosen mode.
-if mode == "-d":  # If one day per line is requested
-    print_calendar_long(month, year)
-elif mode == "-w":  # If seven lines, one for each weekday is requested
-    print_sideways_calendar(month, year)
-if mode == "-s":  # If a unix-style calendar is requested
-    unix_style_cal(month, year)
+    if mode == "-d":
+        print_calendar_long(month, year)
+    elif mode == "-w":
+        print_sideways_calendar(month, year)
+    else:
+        unix_style_cal(month, year)
+
+
+if __name__ == "__main__":
+    main()
