@@ -42,11 +42,13 @@ def get_current_year():
     current_year_number = datetime.date.today().year
     return str(current_year_number)
 
+
 """
 We have to return the values for current month and year as strings,
 because other functions that need to process string representations for these values entered by users require strings.
 Those functions convert from the input strings to integers if they are valid.
 """
+
 
 def build_parser():
     parser = argparse.ArgumentParser(
